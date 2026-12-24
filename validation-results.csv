@@ -1,0 +1,4 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,24 rows persisted; committed=true,24 rows persisted; committed=true,PASS,SELECT COUNT(*) FROM warehouse_movements -> 24
+T02,Missing or empty input,Rejected with error; 0 rows inserted; DB unchanged,Input CSV has 0 records; refusing empty batch.; count=24,PASS,Empty list guard triggered before transaction
+T03,Constraint violation,Transaction rolled back; MOVEMENT-9999 not persisted,Rolled back (CHECK constraint failed: quantity > 0); count 24->24,PASS,CHECK (quantity > 0) failed and rolled back batch

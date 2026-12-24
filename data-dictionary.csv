@@ -1,0 +1,6 @@
+field,example,meaning_or_unit
+movement_id,MOVEMENT-0001,Synthetic identifier; preserve as text
+sku,SKU-001,Synthetic identifier; preserve as text
+direction,in,Direction; fictional practice value
+quantity,11,Quantity; fictional practice value
+warehouse,WH-B,Warehouse; fictional practice value

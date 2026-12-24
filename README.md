@@ -1,31 +1,22 @@
-# SWYNEX — Task 3: Persist Records in Database
+# SWYNEX Task 03 — Persist Records in Database
 
-A database-backed Java application for a simulated warehouse management system that reads stock movement records from CSV, validates constraints, and persists them to SQLite using JDBC prepared statements and explicit transactions.
+## Overview
+Java/JDBC database-backed persistence implementation for the simulated warehouse management project (`warehouse_movements`). Uses `PreparedStatement` batching and explicit transactions (`setAutoCommit(false)`, `commit()`, `rollback()`).
 
-## Features
-- **Prepared statements**: Safely inserts movement logs (`stock_movements`) and upserts SKU balances (`stock_balances`).
-- **Transaction safety**: Uses `setAutoCommit(false)`, `commit()`, and `rollback()` to ensure atomic batch persistence.
-- **Constraint validation**: Rejects missing/empty inputs, invalid directions, non-positive quantities, and outbound movements that would cause negative stock balances.
+## Inputs & Assumptions
+- Supplied input: `data/practice-data.csv` (24 records, 5 fields: `movement_id`, `sku`, `direction`, `quantity`, `warehouse`).
+- Schema constraints: `movement_id` is `TEXT PRIMARY KEY`; `direction` in `('in', 'out')`; `quantity > 0`; `warehouse` in `('WH-A', 'WH-B')`.
+- Missing or invalid values are rejected rather than silently imputed.
+- Synthetic sandbox DB only; no credentials or production data.
 
-## Tech Stack
-- Java 17
-- Maven
-- SQLite (`sqlite-jdbc`)
+## Setup & Run (Java 17 + Maven)
+```bash
+mvn -q compile exec:java -Dexec.mainClass="com.swynex.warehouse.MovementPersister" -Dexec.args="jdbc:sqlite:warehouse.db data/practice-data.csv"
+```
 
-## Project Structure
-- `data/practice-data.csv` — Supplied input dataset (24 records, 5 fields)
-- `data/data-dictionary.csv` — Field definitions
-- `data/validation-results.csv` — Test evidence (`T01` Normal, `T02` Empty/Missing, `T03` Constraint violation)
-- `db/schema.sql` — Database schema definitions
-- `src/main/java/com/swynex/warehouse/` — Application source code
+## Validation Evidence
+See `data/validation-results.csv` (T01 normal batch, T02 empty input rejection, T03 constraint violation rollback).
 
-## Validation Summary
-| test_id | test_case | expected | observed | pass_fail |
-| :--- | :--- | :--- | :--- | :--- |
-| T01 | Normal input | 24 records committed; non-negative balances | 24 rows persisted and committed | PASS |
-| T02 | Missing or empty input | Reject with clear error; 0 rows persisted | `IllegalArgumentException` thrown; DB unchanged | PASS |
-| T03 | Constraint violation | Roll back entire batch on negative balance | `SQLException` thrown; transaction rolled back | PASS |
-
-## Assumptions & Limitations
-- Uses synthetic practice data from `practice-data.csv` without timestamps or real production credentials.
-- SQLite is used for local reproducibility; the JDBC URL and driver can be swapped for PostgreSQL or MySQL if needed.
+## Limitations
+- Simulated SQLite schema does not model multi-warehouse stock balances or audit timestamps.
+- Assumes CSV rows do not contain quoted commas.
